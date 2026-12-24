@@ -81,7 +81,8 @@ final class LoopTimer: ObservableObject {
         players = players.suffix(4) + [p]
     }
 
-    // One low, round note as a WAV: soft fade in, short fade out, quiet even at full volume.
+    // One low, round note as a WAV: soft fade in, short fade out.
+    // Pushed as loud as it goes: tanh lifts the quiet parts and rounds off the peaks, so no crackle.
     static let sound: Data = {
         let rate = 44100.0, count = Int(rate * 0.6)
         var d = Data()
@@ -94,7 +95,7 @@ final class LoopTimer: ObservableObject {
             let t = Double(i) / rate
             let fade = min(1, t / 0.05) * exp(-max(0, t - 0.05) / 0.12) * min(1, (0.6 - t) / 0.15)
             let wave = sin(2 * .pi * 396 * t) + 0.25 * sin(2 * .pi * 594 * t)
-            put(Int16(0.16 * fade * wave * 32767))
+            put(Int16(0.98 * tanh(4 * fade * wave) * 32767))
         }
         return d
     }()
